@@ -54,3 +54,25 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Deploying to Cloudflare Pages
+
+The app is a client-side SPA (`ssr = false`) built with `adapter-static`, so it deploys to Cloudflare Pages as static files. No Workers adapter is needed.
+
+Create a Pages project from this Git repository with these settings:
+
+| Setting                 | Value           |
+| ----------------------- | --------------- |
+| Framework preset        | SvelteKit (or None) |
+| Build command           | `npm run build` |
+| Build output directory  | `build`         |
+| Node version            | `22` (also pinned in `.nvmrc`) |
+
+Add these environment variables under **Settings → Environment variables** for both Production and Preview. They are baked in at build time, so set them before building:
+
+- `VITE_GOOGLE_CLIENT_ID`
+- `VITE_VERIFY_URL`
+
+`static/_redirects` sends unknown paths to `index.html` so client-side routes such as `/dashboard/templates/123` work on refresh.
+
+Google sign-in also needs the Pages URL (for example `https://<project>.pages.dev` and any custom domain) added as an authorized JavaScript origin on the OAuth client.
