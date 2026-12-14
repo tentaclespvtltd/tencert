@@ -6,7 +6,6 @@
 	import ThemeToggle from '../../lib/ThemeToggle.svelte';
 	import * as Avatar from '#lib/components/ui/avatar';
 	import { Button } from '#lib/components/ui/button';
-	import AwardIcon from '@lucide/svelte/icons/award';
 	import logo from '#lib/assets/logo.png';
 	import LayoutTemplateIcon from '@lucide/svelte/icons/layout-template';
 	import GraduationCapIcon from '@lucide/svelte/icons/graduation-cap';
@@ -19,10 +18,9 @@
 	let { children }: LayoutProps = $props();
 
 	const nav = [
-		{ href: '/dashboard', label: 'Certificates', icon: AwardIcon },
+		{ href: '/dashboard/programs', label: 'Programs', icon: GraduationCapIcon },
 		{ href: '/dashboard/templates', label: 'Templates', icon: LayoutTemplateIcon },
 		{ href: '/dashboard/assets', label: 'Assets', icon: ImageIcon },
-		{ href: '/dashboard/programs', label: 'Programs', icon: GraduationCapIcon },
 		{ href: '/dashboard/settings', label: 'Settings', icon: SettingsIcon }
 	];
 
@@ -40,20 +38,17 @@
 {#if auth.user}
 	<div class="bg-muted/30 flex min-h-screen">
 		<aside class="bg-background sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r p-5 md:flex">
-			<a href="/dashboard" class="flex items-center gap-2 px-2 text-lg font-semibold tracking-tight">
+			<a href="/dashboard/programs" class="flex items-center gap-2 px-2 text-lg font-semibold tracking-tight">
 				<img src={logo} alt="" class="size-6 dark:invert" /> Tencert
 			</a>
 
-			<Button class="mt-6 h-11 w-full rounded-xl transition-transform active:scale-[0.97]" href="/dashboard">
+			<Button class="mt-6 h-11 w-full rounded-xl transition-transform active:scale-[0.97]" href="/dashboard/programs">
 				<PlusIcon class="size-4" /> Create New
 			</Button>
 
 			<nav class="mt-6 flex flex-col gap-0.5" aria-label="Main">
 				{#each nav as item (item.href)}
-					{@const active =
-						item.href === '/dashboard'
-							? page.url.pathname === '/dashboard'
-							: page.url.pathname.startsWith(item.href)}
+					{@const active = page.url.pathname.startsWith(item.href)}
 					<a
 						href={item.href}
 						aria-current={active ? 'page' : undefined}
@@ -87,7 +82,7 @@
 		<div class="flex min-w-0 flex-1 flex-col">
 			<header class="bg-background/70 sticky top-0 z-20 flex items-center justify-between border-b px-6 py-4 backdrop-blur-xl backdrop-saturate-150 md:px-8">
 				<h1 class="text-xl font-semibold tracking-tight">
-					{nav.find((n) => n.href === page.url.pathname.replace(/\/$/, ''))?.label ?? 'Dashboard'}
+					{nav.find((n) => page.url.pathname.startsWith(n.href))?.label ?? 'Dashboard'}
 				</h1>
 				<div class="flex items-center gap-3">
 					<ThemeToggle />

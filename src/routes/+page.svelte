@@ -9,7 +9,7 @@
 	let busy = $state(false);
 
 	$effect(() => {
-		if (auth.user) goto('/dashboard', { replaceState: true });
+		if (auth.user) goto('/dashboard/programs', { replaceState: true });
 	});
 
 	async function signIn() {
