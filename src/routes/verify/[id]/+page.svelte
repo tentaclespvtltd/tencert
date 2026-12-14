@@ -11,7 +11,7 @@
 
 	const PAGE_W = 794; // A4 @ 96dpi
 	const PAGE_H = 1123;
-	const RE = /\{\{\s*([\w.-]+)\s*\}\}/g;
+	import { fillCertificate, verifyQrSvg } from '../../../lib/qr';
 
 	let v = $state<Verified | null>(null);
 	let err = $state<VerifyError | null>(null);
@@ -22,10 +22,10 @@
 	let frame: HTMLIFrameElement | undefined = $state();
 	let fitted = false;
 
-	const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+	let qr = $state('');
 	// flatten the template's outer margins/background so only the certificate sheet is shown
 	const FLAT = '<style>html,body{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important;overflow:hidden!important}</style>';
-	const filled = $derived(v ? v.html.replace(RE, (_, p: string) => esc(v!.record.data[p] ?? '')) : '');
+	const filled = $derived(v ? fillCertificate(v.html, v.record.data, qr) : '');
 	const doc = $derived(/<\/head>/i.test(filled) ? filled.replace(/<\/head>/i, FLAT + '</head>') : FLAT + filled);
 
 	const PAD = 48; // breathing room kept above/below the real content
@@ -80,6 +80,7 @@
 			const wait = 1200 - (Date.now() - t0); // let the progress be seen
 			if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 			v = res;
+			qr = await verifyQrSvg(`${location.origin}/verify/${page.params.id}`);
 			document.title = `${v.record.id} – Certificate verification`;
 		} catch (e) {
 			err = e instanceof VerifyError ? e : new VerifyError('network', 'Something went wrong.');

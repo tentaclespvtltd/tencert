@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button';
 	import { auth } from '../../../../lib/auth.svelte';
+	import { fillCertificate, verifyQrSvg, verifyUrl } from '../../../../lib/qr';
 	import {
 		connect, getProgram, getTemplate, listCertificates, readCertificate, listTemplates, setProgramTemplate,
 		createCertificate, trashCertificate, type Program, type CertificateFile, type CertificateRecord, type DriveTemplate
@@ -109,7 +110,7 @@
 					html = (tpl && tpl.id === r.template.id ? tpl : await getTemplate(r.template.id)).html;
 					tplCache.set(r.template.id, html);
 				}
-				const filled = html.replace(RE, (_, p: string) => esc(r.data[p] ?? ''));
+				const filled = fillCertificate(html, r.data, await verifyQrSvg(verifyUrl(f.fileId)));
 				const flat = '<style>html,body{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important;overflow:hidden!important}</style>';
 				const doc = /<\/head>/i.test(filled) ? filled.replace(/<\/head>/i, flat + '</head>') : flat + filled;
 				pages.push(`<iframe srcdoc="${esc(doc)}" scrolling="no"></iframe>`);
